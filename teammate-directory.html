@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teammate Directory - RankBuddy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==================== RESET & GLOBALS ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #000000 0%, #0a0a0a 100%);
+            color: #e0e0e0;
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ==================== HEADER & NAVIGATION ==================== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid #333333;
+            padding: 16px 32px;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .header-logo {
+            font-family: 'Oswald', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #FFFF00, #ffcc00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 20px rgba(255, 255, 0, 0.3);
+        }
+
+        .header-filters {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            flex: 1;
+        }
+
+        /* ==================== FILTER SECTIONS ==================== */
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Game Selector */
+        .game-selector {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .game-btn {
+            padding: 8px 16px;
+            background: #252525;
+            border: 2px solid #333333;
+            color: #888;
+            font-family: 'Poppins', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .game-btn:hover {
+            border-color: #FFFF00;
+            color: #e0e0e0;
+        }
+
+        .game-btn.active {
+            background: #FFFF00;
+            color: #000000;
+            border-color: #FFFF00;
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.4);
+            font-weight: 700;
+        }
+
+        /* Rank Range Dropdown */
+        .rank-dropdown {
+            padding: 8px 12px;
+            background: #252525;
+            border: 2px solid #333333;
+            color: #e0e0e0;
+            font-family: 'Poppins', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .rank-dropdown:hover {
+            border-color: #FFFF00;
+        }
+
+        /* Behavioral Tags Filter */
+        .behavioral-tags-container {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag-btn {
+            padding: 6px 14px;
+            background: #252525;
+            border: 2px solid #444444;
+            color: #888;
+            font-family: 'Poppins', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tag-btn:hover {
+            border-color: #FFFF00;
+            color: #FFFF00;
+        }
+
+        .tag-btn.active {
+            background: #FFFF00;
+            color: #000000;
+            border-color: #FFFF00;
+            box-shadow: 0 0 12px rgba(255, 255, 0, 0.3);
+        }
+
+        /* ==================== MAIN CONTENT AREA ==================== */
+        main {
+            margin-top: 120px;
+            padding: 32px;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .content-header {
+            margin-bottom: 32px;
+        }
+
+        .content-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .result-count {
+            font-size: 13px;
+            color: #888;
+        }
+
+        /* ==================== PLAYER CARD GRID ==================== */
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ==================== PLAYER CARD COMPONENT ==================== */
+        .player-card {
+            background: linear-gradient(135deg, #1A1A1A 0%, #252525 100%);
+            border: 1px solid #333333;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #FFFF00, transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .player-card:hover {
+            border-color: #FFFF00;
+            box-shadow: 0 0 30px rgba(255, 255, 0, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .player-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Card Header */
+        .card-header {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .player-avatar-info {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            flex: 1;
+        }
+
+        .player-avatar {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #FFFF00, #ffcc00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Oswald', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: #000000;
+            flex-shrink: 0;
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.3);
+        }
+
+        .player-name-region {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .player-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .player-region {
+            font-size: 12px;
+            color: #888;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .flag-icon {
+            font-size: 14px;
+        }
+
+        /* Game & Rank Info */
+        .game-rank-section {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .game-icon {
+            width: 32px;
+            height: 32px;
+            background: #333333;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .rank-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .rank-text {
+            font-family: 'Oswald', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #FFFF00;
+        }
+
+        .rank-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        /* Win Rate Bar */
+        .win-rate-container {
+            margin-top: 8px;
+        }
+
+        .win-rate-label {
+            font-size: 10px;
+            color: #888;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .win-rate-bar {
+            width: 100%;
+            height: 6px;
+            background: #1A1A1A;
+            border-radius: 3px;
+            overflow: hidden;
+            border: 1px solid #333333;
+        }
+
+        .win-rate-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FFFF00, #ffcc00);
+            border-radius: 3px;
+            box-shadow: 0 0 10px rgba(255, 255, 0, 0.4);
+            transition: width 0.5s ease;
+        }
+
+        /* Behavioral Tags */
+        .behavioral-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .player-tag {
+            padding: 6px 12px;
+            background: rgba(255, 255, 0, 0.1);
+            border: 1px solid #FFFF00;
+            color: #FFFF00;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Primary Stats */
+        .primary-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 0, 0.05);
+            border: 1px solid #333333;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Oswald', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: #FFFF00;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: #888;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        /* Call to Action Button */
+        .invite-btn {
+            width: 100%;
+            padding: 12px 16px;
+            background: #FFFF00;
+            color: #000000;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+            box-shadow: 0 0 20px rgba(255, 255, 0, 0.2);
+        }
+
+        .invite-btn:hover {
+            background: #ffff33;
+            box-shadow: 0 0 30px rgba(255, 255, 0, 0.5);
+            transform: scale(1.02);
+        }
+
+        .invite-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1024px) {
+            header {
+                flex-direction: column;
+                gap: 16px;
+                padding: 16px;
+            }
+
+            .header-filters {
+                flex-direction: column;
+                gap: 16px;
+                width: 100%;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .game-selector,
+            .behavioral-tags-container {
+                width: 100%;
+            }
+
+            main {
+                margin-top: 240px;
+                padding: 20px;
+            }
+
+            .players-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 16px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .header-logo {
+                font-size: 18px;
+            }
+
+            header {
+                padding: 12px;
+                gap: 12px;
+            }
+
+            .header-filters {
+                gap: 12px;
+            }
+
+            main {
+                margin-top: 200px;
+                padding: 16px;
+            }
+
+            .players-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .player-card {
+                padding: 16px;
+            }
+
+            .content-title {
+                font-size: 24px;
+            }
+
+            .game-btn {
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+
+            .tag-btn {
+                padding: 5px 10px;
+                font-size: 10px;
+            }
+        }
+
+        /* ==================== UTILITY CLASSES ==================== */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== HEADER WITH FILTERS ==================== -->
+    <header>
+        <div class="header-logo">🎮 RankBuddy</div>
+        
+        <div class="header-filters">
+            <!-- Game Selector -->
+            <div class="filter-group">
+                <label class="filter-label">Game</label>
+                <div class="game-selector" id="gameSelector">
+                    <button class="game-btn active" data-game="Valorant">Valorant</button>
+                    <button class="game-btn" data-game="League of Legends">LoL</button>
+                    <button class="game-btn" data-game="Apex Legends">Apex</button>
+                    <button class="game-btn" data-game="Overwatch 2">OW2</button>
+                </div>
+            </div>
+
+            <!-- Rank Range Dropdown -->
+            <div class="filter-group">
+                <label class="filter-label">Rank</label>
+                <select class="rank-dropdown" id="rankFilter">
+                    <option value="">All Ranks</option>
+                    <option value="Bronze-Gold">Bronze to Gold</option>
+                    <option value="Platinum-Diamond">Platinum to Diamond</option>
+                    <option value="Ascendant-Radiant">Ascendant to Radiant</option>
+                </select>
+            </div>
+
+            <!-- Behavioral Tags Filter -->
+            <div class="filter-group">
+                <label class="filter-label">Behavior</label>
+                <div class="behavioral-tags-container" id="behaviorFilter">
+                    <button class="tag-btn" data-behavior="Shotcaller">Shotcaller</button>
+                    <button class="tag-btn" data-behavior="Calm">Calm Comm</button>
+                    <button class="tag-btn" data-behavior="Aggressive">Aggressive</button>
+                    <button class="tag-btn" data-behavior="Tactical">Tactical</button>
+                    <button class="tag-btn" data-behavior="Zero-Tilt">Zero-Tilt</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main>
+        <div class="content-header">
+            <h1 class="content-title">Teammate Directory</h1>
+            <p class="result-count">Showing <span id="resultCount">8</span> Teammates</p>
+        </div>
+
+        <div class="players-grid" id="playersGrid">
+            <!-- Player cards will be generated here -->
+        </div>
+    </main>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // ==================== FAKE PLAYER DATA ====================
+        const playerDatabase = {
+            'Valorant': [
+                {
+                    id: 1,
+                    name: 'ShadowNine',
+                    region: 'NA',
+                    flag: '🇺🇸',
+                    game: 'Valorant',
+                    rank: 'Radiant',
+                    winRate: 67,
+                    kd: 1.24,
+                    adr: 187,
+                    gameIcon: '⚡',
+                    tags: ['Shotcaller', 'Aggressive', 'Tactical']
+                },
+                {
+                    id: 2,
+                    name: 'CyberVortex',
+                    region: 'EU',
+                    flag: '🇩🇪',
+                    game: 'Valorant',
+                    rank: 'Ascendant',
+                    winRate: 58,
+                    kd: 1.12,
+                    adr: 165,
+                    gameIcon: '⚡',
+                    tags: ['Tactical', 'Calm Comm']
+                },
+                {
+                    id: 3,
+                    name: 'NovaFlare',
+                    region: 'NA',
+                    flag: '🇨🇦',
+                    game: 'Valorant',
+                    rank: 'Diamond',
+                    winRate: 64,
+                    kd: 1.18,
+                    adr: 172,
+                    gameIcon: '⚡',
+                    tags: ['Shotcaller', 'Zero-Tilt']
+                },
+                {
+                    id: 4,
+                    name: 'IceKnight',
+                    region: 'KR',
+                    flag: '🇰🇷',
+                    game: 'Valorant',
+                    rank: 'Radiant',
+                    winRate: 71,
+                    kd: 1.42,
+                    adr: 195,
+                    gameIcon: '⚡',
+                    tags: ['Aggressive', 'Tactical']
+                },
+                {
+                    id: 5,
+                    name: 'PhoeniX_Apex',
+                    region: 'BR',
+                    flag: '🇧🇷',
+                    game: 'Valorant',
+                    rank: 'Platinum',
+                    winRate: 56,
+                    kd: 1.05,
+                    adr: 158,
+                    gameIcon: '⚡',
+                    tags: ['Calm Comm', 'Tactical']
+                },
+                {
+                    id: 6,
+                    name: 'VortexKing',
+                    region: 'NA',
+                    flag: '🇺🇸',
+                    game: 'Valorant',
+                    rank: 'Ascendant',
+                    winRate: 62,
+                    kd: 1.31,
+                    adr: 183,
+                    gameIcon: '⚡',
+                    tags: ['Shotcaller', 'Aggressive']
+                },
+                {
+                    id: 7,
+                    name: 'StormBlade',
+                    region: 'EU',
+                    flag: '🇫🇷',
+                    game: 'Valorant',
+                    rank: 'Diamond',
+                    winRate: 59,
+                    kd: 1.08,
+                    adr: 162,
+                    gameIcon: '⚡',
+                    tags: ['Zero-Tilt', 'Tactical']
+                },
+                {
+                    id: 8,
+                    name: 'EchoRaven',
+                    region: 'NA',
+                    flag: '🇺🇸',
+                    game: 'Valorant',
+                    rank: 'Platinum',
+                    winRate: 55,
+                    kd: 0.98,
+                    adr: 151,
+                    gameIcon: '⚡',
+                    tags: ['Calm Comm', 'Shotcaller']
+                }
+            ],
+            'League of Legends': [
+                {
+                    id: 9,
+                    name: 'DragonSlayer',
+                    region: 'NA',
+                    flag: '🇺🇸',
+                    game: 'League of Legends',
+                    rank: 'Challenger',
+                    winRate: 68,
+                    kd: 3.21,
+                    adr: 312,
+                    gameIcon: '⚔️',
+                    tags: ['Aggressive', 'Shotcaller']
+                },
+                {
+                    id: 10,
+                    name: 'MysticSage',
+                    region: 'KR',
+                    flag: '🇰🇷',
+                    game: 'League of Legends',
+                    rank: 'Grandmaster',
+                    winRate: 66,
+                    kd: 2.95,
+                    adr: 298,
+                    gameIcon: '⚔️',
+                    tags: ['Tactical', 'Calm Comm']
+                },
+                {
+                    id: 11,
+                    name: 'Fenrir_Beast',
+                    region: 'EU',
+                    flag: '🇸🇪',
+                    game: 'League of Legends',
+                    rank: 'Grandmaster',
+                    winRate: 65,
+                    kd: 2.87,
+                    adr: 285,
+                    gameIcon: '⚔️',
+                    tags: ['Zero-Tilt', 'Shotcaller']
+                },
+                {
+                    id: 12,
+                    name: 'VoidWalker',
+                    region: 'CN',
+                    flag: '🇨🇳',
+                    game: 'League of Legends',
+                    rank: 'Challenger',
+                    winRate: 69,
+                    kd: 3.42,
+                    adr: 325,
+                    gameIcon: '⚔️',
+                    tags: ['Aggressive', 'Tactical']
+                },
+                {
+                    id: 13,
+                    name: 'SilentHunter',
+                    region: 'BR',
+                    flag: '🇧🇷',
+                    game: 'League of Legends',
+                    rank: 'Diamond',
+                    winRate: 61,
+                    kd: 2.45,
+                    adr: 267,
+                    gameIcon: '⚔️',
+                    tags: ['Calm Comm', 'Tactical']
+                },
+                {
+                    id: 14,
+                    name: 'LunaEclipse',
+                    region: 'NA',
+                    flag: '🇨🇦',
+                    game: 'League of Legends',
+                    rank: 'Grandmaster',
+                    winRate: 64,
+                    kd: 2.78,
+                    adr: 276,
+                    gameIcon: '⚔️',
+                    tags: ['Shotcaller', 'Zero-Tilt']
+                },
+                {
+                    id: 15,
+                    name: 'IronWill',
+                    region: 'EU',
+                    flag: '🇺🇦',
+                    game: 'League of Legends',
+                    rank: 'Challenger',
+                    winRate: 67,
+                    kd: 3.08,
+                    adr: 301,
+                    gameIcon: '⚔️',
+                    tags: ['Aggressive', 'Calm Comm']
+                },
+                {
+                    id: 16,
+                    name: 'SpecterX',
+                    region: 'NA',
+                    flag: '🇺🇸',
+                    game: 'League of Legends',
+                    rank: 'Diamond',
+                    winRate: 59,
+                    kd: 2.52,
+                    adr: 271,
+                    gameIcon: '⚔️',
+                    tags: ['Tactical', 'Shotcaller']
+                }
+            ],
+            'Apex Legends': [
+                {
+                    id: 17,
+                    name: 'VenomStrike',
+                    region: 'NA',
+                    flag: '🇺🇸',
+                    game: 'Apex Legends',
+                    rank: 'Predator',
+                    winRate: 72,
+                    kd: 2.15,
+                    adr: 412,
+                    gameIcon: '🏹',
+                    tags: ['Aggressive', 'Shotcaller']
+                },
+                {
+                    id: 18,
+                    name: 'TitanForce',
+                    region: 'EU',
+                    flag: '🇬🇧',
+                    game: 'Apex Legends',
+                    rank: 'Master',
+                    winRate: 68,
+                    kd: 1.98,
+                    adr: 389,
+                    gameIcon: '🏹',
+                    tags: ['Tactical', 'Zero-Tilt']
+                },
+                {
+                    id: 19,
+                    name: 'PhantomRush',
+                    region: 'NA',
+                    flag: '🇨🇦',
+                    game: 'Apex Legends',
+                    rank: 'Predator',
+                    winRate: 71,
+                    kd: 2.22,
+                    adr: 425,
+                    gameIcon: '🏹',
+                    tags: ['Aggressive', 'Calm Comm']
+                },
+                {
+                    id: 20,
+                    name: 'SilentAssault',
+                    region: 'AU',
+                    flag: '🇦🇺',
+                    game: 'Apex Legends',
+                    rank: 'Diamond',
+                    winRate: 63,
+                    kd: 1.76,
+                    adr: 358,
+                    gameIcon: '🏹',
+                    tags: ['Tactical', 'Shotcaller']
+                },
+                {
+                    id: 21,
+                    name: 'Nexus_Prime',
+                    region: 'NA',
+                    flag: '🇺🇸',
+                    game: 'Apex Legends',
+                    rank: 'Master',
+                    winRate: 69,
+                    kd: 2.08,
+                    adr: 401,
+                    gameIcon: '🏹',
+                    tags: ['Zero-Tilt', 'Aggressive']
+                },
+                {
+                    id: 22,
+                    name: 'EchoOmega',
+                    region: 'KR',
+                    flag: '🇰🇷',
+                    game: 'Apex Legends',
+                    rank: 'Predator',
+                    winRate: 70,
+                    kd: 2.31,
+                    adr: 438,
+                    gameIcon: '🏹',
+                    tags: ['Aggressive', 'Tactical']
+                },
+                {
+                    id: 23,
+                    name: 'ShadowPulse',
+                    region: 'BR',
+                    flag: '🇧🇷',
+                    game: 'Apex Legends',
+                    rank: 'Diamond',
+                    winRate: 61,
+                    kd: 1.65,
+                    adr: 342,
+                    gameIcon: '🏹',
+                    tags: ['Calm Comm', 'Tactical']
+                },
+                {
+                    id: 24,
+                    name: 'ChromaKnight',
+                    region: 'EU',
+                    flag: '🇫🇷',
+                    game: 'Apex Legends',
+                    rank: 'Master',
+                    winRate: 67,
+                    kd: 1.89,
+                    adr: 376,
+                    gameIcon: '🏹',
+                    tags: ['Shotcaller', 'Tactical']
+                }
+            ],
+            'Overwatch 2': [
+                {
+                    id: 25,
+                    name: 'ProGamer_Z',
+                    region: 'NA',
+                    flag: '🇺🇸',
+                    game: 'Overwatch 2',
+                    rank: 'Top 500',
+                    winRate: 65,
+                    kd: 1.89,
+                    adr: 2847,
+                    gameIcon: '👾',
+                    tags: ['Shotcaller', 'Tactical']
+                },
+                {
+                    id: 26,
+                    name: 'NeonBlast',
+                    region: 'EU',
+                    flag: '🇩🇪',
+                    game: 'Overwatch 2',
+                    rank: 'Top 500',
+                    winRate: 63,
+                    kd: 1.76,
+                    adr: 2721,
+                    gameIcon: '👾',
+                    tags: ['Aggressive', 'Calm Comm']
+                },
+                {
+                    id: 27,
+                    name: 'HelixCore',
+                    region: 'NA',
+                    flag: '🇨🇦',
+                    game: 'Overwatch 2',
+                    rank: 'Grandmaster',
+                    winRate: 62,
+                    kd: 1.72,
+                    adr: 2654,
+                    gameIcon: '👾',
+                    tags: ['Tactical', 'Zero-Tilt']
+                },
+                {
+                    id: 28,
+                    name: 'SonicWave',
+                    region: 'KR',
+                    flag: '🇰🇷',
+                    game: 'Overwatch 2',
+                    rank: 'Top 500',
+                    winRate: 67,
+                    kd: 1.95,
+                    adr: 2956,
+                    gameIcon: '👾',
+                    tags: ['Aggressive', 'Shotcaller']
+                },
+                {
+                    id: 29,
+                    name: 'VortexPulse',
+                    region: 'BR',
+                    flag: '🇧🇷',
+                    game: 'Overwatch 2',
+                    rank: 'Grandmaster',
+                    winRate: 60,
+                    kd: 1.58,
+                    adr: 2512,
+                    gameIcon: '👾',
+                    tags: ['Calm Comm', 'Tactical']
+                },
+                {
+                    id: 30,
+                    name: 'PhoenixAce',
+                    region: 'NA',
+                    flag: '🇺🇸',
+                    game: 'Overwatch 2',
+                    rank: 'Grandmaster',
+                    winRate: 61,
+                    kd: 1.64,
+                    adr: 2598,
+                    gameIcon: '👾',
+                    tags: ['Shotcaller', 'Zero-Tilt']
+                },
+                {
+                    id: 31,
+                    name: 'IceStorm',
+                    region: 'EU',
+                    flag: '🇸🇪',
+                    game: 'Overwatch 2',
+                    rank: 'Top 500',
+                    winRate: 64,
+                    kd: 1.83,
+                    adr: 2834,
+                    gameIcon: '👾',
+                    tags: ['Tactical', 'Aggressive']
+                },
+                {
+                    id: 32,
+                    name: 'NexusKnight',
+                    region: 'AU',
+                    flag: '🇦🇺',
+                    game: 'Overwatch 2',
+                    rank: 'Grandmaster',
+                    winRate: 59,
+                    kd: 1.52,
+                    adr: 2441,
+                    gameIcon: '👾',
+                    tags: ['Calm Comm', 'Shotcaller']
+                }
+            ]
+        };
+
+        // ==================== STATE MANAGEMENT ====================
+        let appState = {
+            selectedGame: 'Valorant',
+            selectedBehaviors: new Set(),
+            selectedRankRange: ''
+        };
+
+        // ==================== RENDER PLAYER CARDS ====================
+        function renderPlayerCards() {
+            const grid = document.getElementById('playersGrid');
+            const resultCount = document.getElementById('resultCount');
+            
+            // Get players for selected game
+            let players = playerDatabase[appState.selectedGame] || [];
+
+            // Filter by selected behaviors
+            if (appState.selectedBehaviors.size > 0) {
+                players = players.filter(player => {
+                    return Array.from(appState.selectedBehaviors).some(behavior => 
+                        player.tags.includes(behavior)
+                    );
+                });
+            }
+
+            // Filter by rank range
+            if (appState.selectedRankRange) {
+                // Simple rank filtering logic (can be expanded)
+                players = players.filter(player => {
+                    const rankMap = {
+                        'Bronze-Gold': ['Bronze', 'Silver', 'Gold'],
+                        'Platinum-Diamond': ['Platinum', 'Diamond'],
+                        'Ascendant-Radiant': ['Ascendant', 'Radiant', 'Master', 'Grandmaster', 'Challenger', 'Predator', 'Top 500']
+                    };
+                    const validRanks = rankMap[appState.selectedRankRange] || [];
+                    return validRanks.some(rank => player.rank.includes(rank));
+                });
+            }
+
+            // Update result count
+            resultCount.textContent = players.length;
+
+            // Clear grid
+            grid.innerHTML = '';
+
+            // Render cards
+            players.forEach(player => {
+                const card = createPlayerCard(player);
+                grid.appendChild(card);
+            });
+        }
+
+        // ==================== CREATE PLAYER CARD ELEMENT ====================
+        function createPlayerCard(player) {
+            const card = document.createElement('div');
+            card.className = 'player-card';
+
+            // Extract initials from name
+            const initials = player.name
+                .split(/(?=[A-Z])/)
+                .map(word => word[0])
+                .join('')
+                .toUpperCase()
+                .slice(0, 2);
+
+            // Create tags HTML
+            const tagsHTML = player.tags
+                .slice(0, 3)
+                .map(tag => `<div class="player-tag">${tag}</div>`)
+                .join('');
+
+            card.innerHTML = `
+                <!-- Card Header -->
+                <div class="card-header">
+                    <div class="player-avatar-info">
+                        <div class="player-avatar">${initials}</div>
+                        <div class="player-name-region">
+                            <div class="player-name">${player.name}</div>
+                            <div class="player-region">
+                                <span class="flag-icon">${player.flag}</span>
+                                <span>${player.region}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game & Rank Section -->
+                <div class="game-rank-section">
+                    <div class="game-icon">${player.gameIcon}</div>
+                    <div class="rank-info">
+                        <div class="rank-text">${player.rank}</div>
+                        <div class="rank-label">${player.game}</div>
+                    </div>
+                </div>
+
+                <!-- Win Rate Bar -->
+                <div class="win-rate-container">
+                    <div class="win-rate-label">
+                        <span>Win Rate</span>
+                        <span>${player.winRate}%</span>
+                    </div>
+                    <div class="win-rate-bar">
+                        <div class="win-rate-fill" style="width: ${player.winRate}%"></div>
+                    </div>
+                </div>
+
+                <!-- Behavioral Tags -->
+                <div class="behavioral-tags">
+                    ${tagsHTML}
+                </div>
+
+                <!-- Primary Stats -->
+                <div class="primary-stats">
+                    <div class="stat-box">
+                        <div class="stat-value">${player.kd.toFixed(2)}</div>
+                        <div class="stat-label">K/D Ratio</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${player.adr}</div>
+                        <div class="stat-label">ADR</div>
+                    </div>
+                </div>
+
+                <!-- CTA Button -->
+                <button class="invite-btn" onclick="invitePlayer('${player.name}')">
+                    Invite to Squad
+                </button>
+            `;
+
+            return card;
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        
+        // Game Selector
+        document.querySelectorAll('.game-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all
+                document.querySelectorAll('.game-btn').forEach(b => b.classList.remove('active'));
+                // Add active to clicked
+                this.classList.add('active');
+                // Update state and re-render
+                appState.selectedGame = this.dataset.game;
+                renderPlayerCards();
+            });
+        });
+
+        // Behavioral Tags Filter
+        document.querySelectorAll('.tag-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const behavior = this.dataset.behavior;
+                // Toggle selection
+                if (appState.selectedBehaviors.has(behavior)) {
+                    appState.selectedBehaviors.delete(behavior);
+                    this.classList.remove('active');
+                } else {
+                    appState.selectedBehaviors.add(behavior);
+                    this.classList.add('active');
+                }
+                renderPlayerCards();
+            });
+        });
+
+        // Rank Range Dropdown
+        document.getElementById('rankFilter').addEventListener('change', function() {
+            appState.selectedRankRange = this.value;
+            renderPlayerCards();
+        });
+
+        // ==================== INVITE FUNCTION ====================
+        function invitePlayer(playerName) {
+            alert(`🎮 Invitation sent to ${playerName}!\n\nThey'll receive your squad invite shortly.`);
+        }
+
+        // ==================== INITIAL RENDER ====================
+        renderPlayerCards();
+    </script>
+
+</body>
+</html>
